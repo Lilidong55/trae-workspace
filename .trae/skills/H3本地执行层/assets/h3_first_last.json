@@ -1,0 +1,108 @@
+{
+  "ckpt": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": { "title": "MiniMax H3 首尾帧扩散模型" }
+  },
+  "clip": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax"
+    },
+    "_meta": { "title": "MiniMax H3 文本编码器" }
+  },
+  "vae": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "minimax_h3_video_vae_fp16.safetensors" },
+    "_meta": { "title": "MiniMax H3 视频 VAE" }
+  },
+  "avae": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "minimax_h3_audio_vae_fp32.safetensors" },
+    "_meta": { "title": "MiniMax H3 音频 VAE" }
+  },
+  "ms": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": { "model": ["ckpt", 0], "shift_video": 12.0, "shift_audio": 3.0 },
+    "_meta": { "title": "H3 采样位移" }
+  },
+  "img1": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "h3_clip_first.png" },
+    "_meta": { "title": "首帧" }
+  },
+  "img2": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "h3_clip_last.png" },
+    "_meta": { "title": "尾帧" }
+  },
+  "enc": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": ["clip", 0],
+      "vae": ["vae", 0],
+      "prompt": "<提示词：画面描述 + 镜头运动 + 光影质感 + 声音描述>",
+      "width": 480,
+      "height": 832,
+      "length": 124,
+      "first_frame": ["img1", 0],
+      "last_frame": ["img2", 0]
+    },
+    "_meta": { "title": "首尾帧条件（提示词改这里）" }
+  },
+  "guider": {
+    "class_type": "CFGGuider",
+    "inputs": { "model": ["ms", 0], "positive": ["enc", 0], "negative": ["enc", 0], "cfg": 1.0 }
+  },
+  "noise": {
+    "class_type": "RandomNoise",
+    "inputs": { "noise_seed": 1001 }
+  },
+  "sampler": {
+    "class_type": "KSamplerSelect",
+    "inputs": { "sampler_name": "euler" }
+  },
+  "sigmas": {
+    "class_type": "BasicScheduler",
+    "inputs": { "model": ["ms", 0], "scheduler": "simple", "steps": 20, "denoise": 1.0 }
+  },
+  "samp": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["noise", 0],
+      "guider": ["guider", 0],
+      "sampler": ["sampler", 0],
+      "sigmas": ["sigmas", 0],
+      "latent_image": ["enc", 1]
+    }
+  },
+  "split": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": { "av_latent": ["samp", 0] }
+  },
+  "dec": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["split", 0], "vae": ["vae", 0] }
+  },
+  "adec": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": { "samples": ["split", 1], "vae": ["avae", 0] }
+  },
+  "cvid": {
+    "class_type": "CreateVideo",
+    "inputs": { "images": ["dec", 0], "fps": 24.0, "audio": ["adec", 0] }
+  },
+  "save": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": ["cvid", 0],
+      "filename_prefix": "h3_clip/clip01",
+      "format": "mp4",
+      "format.codec": "h264"
+    }
+  }
+}
