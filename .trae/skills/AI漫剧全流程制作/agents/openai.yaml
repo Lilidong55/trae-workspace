@@ -1,0 +1,6 @@
+interface:
+  display_name: "AI漫剧全流程制作"
+  short_description: "把AI漫剧需求变成可执行工作流、可运行命令与可交付成片清单"
+  default_prompt: "使用 $AI漫剧全流程制作 把我的需求变成可执行的中文工作流、可直接运行的命令与验收清单。"
+policy:
+  allow_implicit_invocation: true
