@@ -13,6 +13,7 @@ param(
     [int]$StartClip = 1,
     [int]$EndClip = 0,            # 0 = 自动按 ClipPrompts 中的 [N] 数量推断
     [double]$ChunkSeconds = 10.0,
+    [double]$TimerSeconds = 0,    # 计时 wav 时长；0 = ChunkSeconds × 块数。末块需落在 H3 17 帧网格上时用它精确指定
     [int]$Fps = 24,
     [int]$TrimFrames = 22,
     [int]$FinalTailFrames = 24,
@@ -40,12 +41,13 @@ $inputDir = Join-Path $ComfyRoot "input"
 if (-not (Test-Path $inputDir)) { throw "comfyui input dir not found: $inputDir" }
 
 # 统计分块数
-$matches2 = [regex]::Matches($ClipPrompts, "\[\d+\]")
+$matches2 = [regex]::Matches($ClipPrompts, "\[(\d+)\]")
 if ($matches2.Count -lt 1) { throw "ClipPrompts must contain [1] ... [N] segments" }
 if ($EndClip -le 0) { $EndClip = ($matches2 | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Maximum).Maximum }
 if ($EndClip -lt $StartClip) { throw "EndClip($EndClip) < StartClip($StartClip)" }
 $clipCount = $EndClip - $StartClip + 1
 $totalSeconds = $ChunkSeconds * $clipCount
+if ($TimerSeconds -gt 0) { $totalSeconds = $TimerSeconds }
 Write-Host ("chain: " + $clipCount + " clips x " + $ChunkSeconds + "s = " + $totalSeconds + "s target") -ForegroundColor Cyan
 
 # 生成计时用静音 wav（驱动链的总时长）
