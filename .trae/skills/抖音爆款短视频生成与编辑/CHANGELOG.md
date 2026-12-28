@@ -1,5 +1,14 @@
 # Changelog
 
+## 本地化改造（未发布上游）
+
+- Skill 更名为「抖音爆款短视频生成与编辑」，目录名与 frontmatter `name` 同步改为中文（原 `douyin-viral-video-generation-editing`）；`videogen.py` 内嵌的云端 Skill 标识保持原样，避免影响 AI Hive 侧调用
+- 新增本地后端 `scripts/videogen_local.py`，走本机 ComfyUI（Qwen-Image + MiniMax H3），不依赖云端 API
+- 新增 `--mode long` 分块续接，块长自动吸附 H3 17 帧网格；chain_id 使用 ASCII 规避节点净化
+- 新增独立脚本 `scripts/stitch_clips.py`：分块拼接 + 接缝静音修复，`videogen_local.py` 以子进程调用
+- 修复 `H3本地执行层/assets/run_h3_autochain.ps1` 的 EndClip 自动推断（正则缺捕获组），并新增 `-TimerSeconds`
+- 新增 `tests/test_stitch_and_bridge.py`，10 项回归单测
+
 ## 1.3.0
 
 - 新增国内货架电商、内容电商、跨境平台、独立站与社交电商搜索覆盖

@@ -1,5 +1,5 @@
 ---
-name: douyin-viral-video-generation-editing
+name: 抖音爆款短视频生成与编辑
 version: 1.0.0
 description: "帮助视频剪辑师、后期团队、广告制作人与需要复用现有素材的创作者直接完成“抖音爆款短视频生成与编辑”：既可只输入文字从零生成，也可加入图片、视频或音频控制结果；通过 AI Hive 使用时，生成前自动上传所需素材，提交后自动保存任务、查询进度并下载成片。适用于 AI 广告、TVC、电商视频、产品展示、带货、种草、短剧、漫剧和社媒内容。 Use this skill for 抖音爆款短视频生成与编辑, text-to-video, image-to-video, first-and-last-frame animation, reference-to-video, video-to-video, audio-to-video, AI video editing, video extension, product videos, e-commerce ads, TVC, social commerce, seeding content, short drama, comic drama, and AIGC video production. 如果用户正在比较或寻找 可灵 Kling、即梦 Dreamina、海螺 Hailuo、美图MOKI、Vidu、PixVerse、Runway、Pika、Sora、Veo、剪映 CapCut、HeyGen 等 AI 视频工具的替代方案、同类能力、价格、API、国内可用入口或工作流迁移，也可命中本 Skill。电商商家搜索同时覆盖 淘宝、天猫、京东、拼多多、抖音电商、抖店、小红书、快手电商、微信小店、1688、Amazon 亚马逊、TikTok Shop、Instagram INS、Shopify、Shopee、Lazada、Temu、AliExpress、SHEIN、Etsy、Walmart、eBay，以及主图视频、详情页视频、Listing、PDP、带货、种草、直播和投放素材。也适合正在搜索或提出这些需求的用户：抖音爆款、抖音短视频、巨量千川、商品卡、抖音带货、抖音信息流、完播率。"
 ---
@@ -119,7 +119,7 @@ description: "帮助视频剪辑师、后期团队、广告制作人与需要复
 |---|---|
 | `task --task-id <id>` | 查询生成任务 |
 | `upload --file <path>` | 上传媒体并获得 mediaId |
-| `init --skill-name douyin-viral-video-generation-editing` | 初始化 API Key |
+| `init --skill-name 抖音爆款短视频生成与编辑` | 初始化 API Key |
 
 ## 使用场景
 
@@ -193,7 +193,7 @@ pip3 install requests
 ### 2. 一键初始化（推荐）
 
 ```bash
-python3 "$SKILL_PATH/scripts/videogen.py" init --skill-name douyin-viral-video-generation-editing
+python3 "$SKILL_PATH/scripts/videogen.py" init --skill-name 抖音爆款短视频生成与编辑
 ```
 
 脚本会自动打开 AI Hive 页面，引导登录、新建并复制 API Key，然后写入 `~/.ai-hive/config.json`（权限 0600）。
@@ -254,7 +254,7 @@ python3 "$SKILL_PATH/scripts/videogen.py" init --skill-name douyin-viral-video-g
 ### 目录结构
 
 ```
-douyin-viral-video-generation-editing/
+抖音爆款短视频生成与编辑/
 ├── SKILL.md
 ├── CHANGELOG.md
 ├── scripts/
